@@ -1,4 +1,4 @@
-de# Web Mini Project: News Aggregator
+# Web Mini Project: News Aggregator
 
 A Flask-based web application for aggregating, summarizing, and categorizing news articles from various sources using AI-powered tools.
 
@@ -16,8 +16,8 @@ A Flask-based web application for aggregating, summarizing, and categorizing new
 
 1. Clone the repository:
    ```
-   git clone https://github.com/yourusername/news-aggregator.git
-   cd news-aggregator
+   git clone https://github.com/TharunCR3345/Web_Analytic_mini_projrct1.git
+   cd Web_Analytic_mini_projrct1
    ```
 
 2. Create a virtual environment (optional but recommended):
@@ -95,4 +95,3 @@ Feel free to submit issues or pull requests.
 This project is licensed under the MIT License. See LICENSE for details.
 
 ## Author
-
