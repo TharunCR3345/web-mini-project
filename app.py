@@ -146,6 +146,84 @@ def refresh():
     run_pipeline()
     return redirect('/')
 
+@app.route('/manage')
+def manage():
+    page = int(request.args.get('page', 1))
+    per_page = 10
+    category = request.args.get('category', '')
+    search = request.args.get('search', '')
+    source = request.args.get('source', '')
+    from_date = request.args.get('from_date', '')
+    to_date = request.args.get('to_date', '')
+
+    session = Session()
+    query = session.query(Article)
+
+    if category:
+        query = query.filter(Article.category == category)
+    if search:
+        query = query.filter(Article.title.contains(search) | Article.summary.contains(search))
+    if source:
+        query = query.filter(Article.source == source)
+    if from_date:
+        from_dt = datetime.strptime(from_date, '%Y-%m-%d')
+        query = query.filter(Article.date >= from_dt)
+    if to_date:
+        to_dt = datetime.strptime(to_date, '%Y-%m-%d') + timedelta(days=1)
+        query = query.filter(Article.date < to_dt)
+
+    query = query.order_by(Article.date.desc().nullslast())
+
+    total_articles = query.count()
+    total_pages = math.ceil(total_articles / per_page)
+
+    articles = query.offset((page-1)*per_page).limit(per_page).all()
+    session.close()
+
+    latest_date = articles[0].date.isoformat() if articles else datetime.now().isoformat()
+
+    pages_list = get_pages_list(page, total_pages)
+
+    return render_template('manage.html', articles=articles, category=category, search=search, source=source, from_date=from_date, to_date=to_date, latest_date=latest_date, page=page, total_pages=total_pages, pages_list=pages_list)
+
+@app.route('/edit/<article_id>', methods=['GET', 'POST'])
+def edit_article(article_id):
+    session = Session()
+    article = session.query(Article).filter_by(id=article_id).first()
+    if not article:
+        session.close()
+        return "Article not found", 404
+
+    if request.method == 'POST':
+        article.title = request.form.get('title', article.title)
+        article.summary = request.form.get('summary', article.summary)
+        article.category = request.form.get('category', article.category)
+        article.source = request.form.get('source', article.source)
+        article.url = request.form.get('url', article.url)
+        article.image_url = request.form.get('image_url', article.image_url)
+        date_str = request.form.get('date', '')
+        if date_str:
+            try:
+                article.date = datetime.strptime(date_str, '%Y-%m-%d')
+            except ValueError:
+                pass  # Keep original date if invalid
+        session.commit()
+        session.close()
+        return redirect('/manage')
+
+    session.close()
+    return render_template('edit.html', article=article)
+
+@app.route('/delete/<article_id>', methods=['POST'])
+def delete_article(article_id):
+    session = Session()
+    article = session.query(Article).filter_by(id=article_id).first()
+    if article:
+        session.delete(article)
+        session.commit()
+    session.close()
+    return redirect('/manage')
+
 
 
 @app.route('/api/chat', methods=['POST'])

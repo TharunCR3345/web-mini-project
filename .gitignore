@@ -92,3 +92,6 @@ instance/
 
 # Model caches (if any)
 model_cache/
+
+# Local Netlify folder
+.netlify
