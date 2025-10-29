@@ -98,25 +98,44 @@
                     {% endfor %}
                 </div>
 
-                {% if articles %}
+                <!-- Pagination -->
+                {% if total_pages > 1 %}
                 <nav aria-label="Page navigation" class="mt-4">
                     <ul class="pagination justify-content-center">
                         {% if page > 1 %}
-                        <li class="page-item"><a class="page-link" href="?page={{ page-1 }}&category={{ category }}&search={{ search }}&source={{ source }}&from_date={{ from_date }}&to_date={{ to_date }}">Previous</a></li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page-1 }}&category={{ category }}&search={{ search }}&source={{ source }}&from_date={{ from_date }}&to_date={{ to_date }}">Previous</a>
+                        </li>
                         {% endif %}
+
                         {% for p in pages_list %}
                         {% if p == '...' %}
                         <li class="page-item disabled"><span class="page-link">...</span></li>
+                        {% elif p == page %}
+                        <li class="page-item active"><span class="page-link">{{ p }}</span></li>
                         {% else %}
-                        <li class="page-item {% if p == page %}active{% endif %}"><a class="page-link" href="?page={{ p }}&category={{ category }}&search={{ search }}&source={{ source }}&from_date={{ from_date }}&to_date={{ to_date }}">{{ p }}</a></li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ p }}&category={{ category }}&search={{ search }}&source={{ source }}&from_date={{ from_date }}&to_date={{ to_date }}">{{ p }}</a>
+                        </li>
                         {% endif %}
                         {% endfor %}
+
                         {% if page < total_pages %}
-                        <li class="page-item"><a class="page-link" href="?page={{ page+1 }}&category={{ category }}&search={{ search }}&source={{ source }}&from_date={{ from_date }}&to_date={{ to_date }}">Next</a></li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page+1 }}&category={{ category }}&search={{ search }}&source={{ source }}&from_date={{ from_date }}&to_date={{ to_date }}">Next</a>
+                        </li>
                         {% endif %}
                     </ul>
                 </nav>
                 {% endif %}
+
+                <!-- Load More Button -->
+                {% if total_pages > 1 %}
+                <div class="text-center mt-3">
+                    <button id="load-more-btn" class="btn btn-outline-primary" data-current-page="{{ page }}" data-total-pages="{{ total_pages }}">Load More Articles</button>
+                </div>
+                {% endif %}
+
             </main>
         </div>
         <footer class="mt-5 py-3 text-center text-muted">
@@ -234,6 +253,61 @@
                 })
                 .catch(error => console.error('Error fetching new articles:', error));
         }, 30000); // Poll every 30 seconds
+
+        // Load More functionality
+        const loadMoreBtn = document.getElementById('load-more-btn');
+        if (loadMoreBtn) {
+            loadMoreBtn.addEventListener('click', function() {
+                const currentPage = parseInt(this.getAttribute('data-current-page'));
+                const totalPages = parseInt(this.getAttribute('data-total-pages'));
+                const nextPage = currentPage + 1;
+
+                if (nextPage > totalPages) {
+                    this.textContent = 'No More Articles';
+                    this.disabled = true;
+                    return;
+                }
+
+                // Get current filter parameters
+                const search = document.getElementById('search').value;
+                const category = document.getElementById('category').value;
+                const source = document.getElementById('source').value;
+                const from_date = document.getElementById('from_date').value;
+                const to_date = document.getElementById('to_date').value;
+
+                let params = new URLSearchParams({
+                    page: nextPage,
+                    search: search,
+                    category: category,
+                    source: source
+                });
+                if (from_date) params.append('from_date', from_date);
+                if (to_date) params.append('to_date', to_date);
+
+                fetch(`/api/articles?${params.toString()}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.length > 0) {
+                            const articlesDiv = document.getElementById('articles');
+                            data.forEach(article => {
+                                articlesDiv.insertAdjacentHTML('beforeend', createArticleCard(article));
+                            });
+                            this.setAttribute('data-current-page', nextPage);
+                            if (nextPage >= totalPages) {
+                                this.textContent = 'No More Articles';
+                                this.disabled = true;
+                            }
+                        } else {
+                            this.textContent = 'No More Articles';
+                            this.disabled = true;
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error loading more articles:', error);
+                        this.textContent = 'Error Loading';
+                    });
+            });
+        }
 
         // Chatbot functionality
         const chatbotToggle = document.getElementById('chatbot-toggle');

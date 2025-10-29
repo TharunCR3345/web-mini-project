@@ -67,15 +67,17 @@ def index():
 
     query = query.order_by(Article.date.desc().nullslast())
 
-    total = query.count()
-    total_pages = math.ceil(total / per_page)
+    total_articles = query.count()
+    total_pages = math.ceil(total_articles / per_page)
+
     articles = query.offset((page-1)*per_page).limit(per_page).all()
     session.close()
 
     latest_date = articles[0].date.isoformat() if articles else datetime.now().isoformat()
+
     pages_list = get_pages_list(page, total_pages)
 
-    return render_template('index.html', articles=articles, page=page, total_pages=total_pages, pages_list=pages_list, category=category, search=search, source=source, from_date=from_date, to_date=to_date, latest_date=latest_date)
+    return render_template('index.html', articles=articles, category=category, search=search, source=source, from_date=from_date, to_date=to_date, latest_date=latest_date, page=page, total_pages=total_pages, pages_list=pages_list)
 
 @app.route('/api/articles')
 def api_articles():

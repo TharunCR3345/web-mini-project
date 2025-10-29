@@ -1,6 +1,6 @@
-# TODO: Make Project Work Properly - Real-time Data Fetching
-
-- [x] Fix imports in scrapers/rss_parser.py, ai/summarizer.py, ai/categorizer.py (change 'core.logger' to 'logger')
-- [x] Implement run_pipeline() in pipeline.py to fetch, summarize, categorize, and store articles
-- [x] Add scheduled job in scheduler.py to run pipeline every 30 seconds
-- [x] Test by running app.py and checking for new articles in web interface
+- [x] Modify app.py index() route to remove pagination and fetch all articles
+- [x] Update templates/index.html to remove pagination controls
+- [x] Test the web page to ensure all articles display without limits
+- [x] Add back pagination with numbered pages and load more button
+- [x] Update app.py to handle pagination parameters
+- [x] Update templates/index.html with pagination controls and load more functionality
