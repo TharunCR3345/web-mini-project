@@ -95,3 +95,5 @@ Feel free to submit issues or pull requests.
 This project is licensed under the MIT License. See LICENSE for details.
 
 ## Author
+
+Tharun C R - [GitHub](https://github.com/TharunCR3345)
